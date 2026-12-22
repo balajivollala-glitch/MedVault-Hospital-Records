@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+uploads/*
+!uploads/.gitkeep
+database/*.db
+database/*.db-*
+*.zip
+.pytest_cache/

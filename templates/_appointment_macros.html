@@ -1,0 +1,17 @@
+{% macro status_badge(status) %}
+{% if status == 'accepted' %}<span class="badge status-accepted">Accepted</span>
+{% elif status == 'rejected' %}<span class="badge status-rejected">Rejected</span>
+{% else %}<span class="badge status-pending">Pending Doctor Review</span>{% endif %}
+{% endmacro %}
+{% macro booked_by(a) %}
+{% if a.booked_by_role == 'patient' %}Patient module{% elif a.booked_by_role == 'admin' %}Admin module{% elif a.booked_by_role == 'receptionist' %}Reception{% elif a.booked_by_role in ['', 'public'] %}Public website{% else %}{{ a.booked_by_role.replace('_',' ')|title }}{% endif %}{% if a.booked_by_username %} · {{ a.booked_by_username }}{% endif %}
+{% endmacro %}
+{% macro decision(a) %}
+{% if a.status in ['accepted','rejected'] %}<div class="small">{{ a.status|title }}{% if a.decided_by_name %} by {{ a.decided_by_name }}{% endif %}</div>{% if a.decision_note %}<div class="small text-secondary">“{{ a.decision_note }}”</div>{% endif %}
+{% else %}<span class="small text-secondary">Awaiting doctor</span>{% endif %}
+{% endmacro %}
+
+{% macro patient_reason(a) %}
+{% if a.reason %}<div class="patient-reason"><span class="patient-reason-label"><i class="bi bi-chat-left-text me-1"></i>Patient reason</span><span class="patient-reason-text">{{ a.reason }}</span></div>
+{% else %}<span class="small text-secondary fst-italic">No reason given</span>{% endif %}
+{% endmacro %}

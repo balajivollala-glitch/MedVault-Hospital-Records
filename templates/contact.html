@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Contact & Support — {{ app_name }}{% endblock %}
+{% block page_title %}Contact &amp; Support{% endblock %}
+{% block page_subtitle %}Medical Records, hospital IT and patient help desk{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Support</span><h2>The right team, without the runaround</h2><p>Medical Records, IT, patient help desk and privacy support in one place.</p></div></section>
+<section class="row g-3">
+{% for icon,title,text,action in [
+('bi-headset','Hospital IT Support','Sign-in, role access and technical issues.','it-support@hospital.local'),
+('bi-folder2-open','Medical Records','Record correction, verification and retention requests.','medical-records@hospital.local'),
+('bi-person-heart','Patient Help Desk','Patient account and document access help.','patient-help@hospital.local'),
+('bi-shield-exclamation','Privacy Officer','Privacy, consent and sensitive-data concerns.','privacy@hospital.local')] %}
+<div class="col-12 col-md-6 col-xl-3"><div class="module-nav-card"><div class="module-card-icon text-primary bg-primary-subtle"><i class="bi {{ icon }}"></i></div><h3 class="module-card-title">{{ title }}</h3><p class="module-card-desc">{{ text }}</p><a class="module-card-link" href="mailto:{{ action }}">{{ action }}</a></div></div>
+{% endfor %}
+</section>
+<section class="surface-card mt-4"><div class="surface-card-body"><h2 class="section-title">Before contacting support</h2><p class="text-secondary mb-0">Include your username, role, patient MRN if relevant, the page you were on, and a screenshot of the error. Never email passwords or full medical documents to support.</p></div></section>
+{% endblock %}

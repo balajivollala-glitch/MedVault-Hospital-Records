@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Health Packages — {{ hospital_name }}{% endblock %}
+{% block page_title %}Preventive Health Packages{% endblock %}
+{% block page_subtitle %}Structured health checks with reports delivered to your secure medical record{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/diagnostics.webp') }}" alt="Laboratory and radiology diagnostics" /><div class="section-banner-overlay"><span class="hero-eyebrow">Preventive Health</span><h2>Early detection. Better outcomes.</h2><p>Packages combine laboratory tests, imaging, specialist review and lifestyle guidance.</p></div></section>
+<div class="row g-3">
+{% for name,price,items in [
+('Essential Health Check','₹1,999','CBC · Blood sugar · Lipid profile · ECG · Physician review'),
+('Executive Health Check','₹4,999','Essential tests · LFT/KFT · Thyroid · Ultrasound · Specialist review'),
+('Senior Citizen Care','₹5,999','Executive tests · Bone health · Eye screening · Medication review'),
+('Women’s Wellness','₹3,999','CBC · Thyroid · Vitamin D · Pelvic ultrasound · Gynaecology review')] %}
+<div class="col-12 col-md-6 col-xl-3"><article class="package-card"><span>Health Package</span><h3>{{ name }}</h3><strong>{{ price }}</strong><p>{{ items }}</p>{% if can_book %}<a class="btn btn-primary w-100" href="{{ booking_url }}">Book Package</a>{% endif %}</article></div>
+{% endfor %}
+</div>
+<p class="small text-secondary mt-3">Demonstration prices. Final package contents and pricing are confirmed by the hospital before booking.</p>
+{% endblock %}

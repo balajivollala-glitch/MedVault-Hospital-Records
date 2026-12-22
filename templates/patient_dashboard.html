@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_appointment_macros.html" import status_badge, decision %}
+{% block title %}Patient Dashboard — {{ app_name }}{% endblock %}
+{% block page_title %}Patient Dashboard{% endblock %}
+{% block page_subtitle %}Patient Module · My appointments and my medical records{% endblock %}
+{% block content %}
+<section class="hero-banner pro-hero mb-4"><img class="pro-hero-img" src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="Hospital patient services" /><div class="pro-hero-shade"></div>
+  <div class="row align-items-center g-4 position-relative">
+    <div class="col-12 col-lg-8">
+      <span class="hero-eyebrow"><i class="bi bi-person-heart me-1"></i>Patient Module</span>
+      <h2 class="hero-heading mt-2 mb-2">Welcome, {{ current_user.full_name }}</h2>
+      <p class="hero-copy mb-0">{% if patient_record %}MRN {{ patient_record.mrn }} · {% endif %}Book an appointment, track whether the doctor accepted it, and view only your own medical records.</p>
+    </div>
+    <div class="col-12 col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="{{ url_for('web.patient_appointments') }}#book" class="btn btn-primary px-4 py-2"><i class="bi bi-calendar2-plus me-2"></i>Book Appointment</a>
+      <a href="{{ url_for('web.documents_page') }}" class="btn btn-light px-4 py-2"><i class="bi bi-folder2-open me-2"></i>My Medical Records</a>
+    </div>
+  </div>
+</section>
+<section class="row g-3 mb-4">
+  {% for label, value, icon in [('Pending Doctor Review', appointment_stats.pending, 'bi-hourglass-split'), ('Accepted Appointments', appointment_stats.accepted, 'bi-calendar2-check'), ('My Appointments', appointment_stats.total, 'bi-calendar2-week'), ('My Medical Records', my_records_count, 'bi-folder2-open')] %}
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-primary-subtle text-primary"><i class="bi {{ icon }}"></i></div><div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div></div>
+  {% endfor %}
+</section>
+<section class="surface-card">
+  <div class="surface-card-header"><div><h2 class="section-title"><i class="bi bi-calendar2-week text-primary me-2"></i>My Recent Appointments</h2><p class="section-subtitle mb-0">Your request goes to the doctor first; the status updates here after the doctor decides</p></div>
+  <a href="{{ url_for('web.patient_appointments') }}" class="btn btn-outline-primary btn-sm">All My Appointments</a></div>
+  <div class="surface-card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th class="ps-4">Reference</th><th>Department</th><th>Date &amp; Time</th><th>Status</th><th>Doctor Decision</th></tr></thead>
+  <tbody>
+  {% for a in my_appointments %}
+  <tr><td class="ps-4 fw-semibold">{{ a.reference_code }}</td><td>{{ a.department }}{% if a.doctor_name %}<div class="small text-secondary">{{ a.doctor_name }}</div>{% endif %}</td><td>{{ a.preferred_date }} · {{ a.preferred_time }}</td><td>{{ status_badge(a.status) }}</td><td>{{ decision(a) }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="text-center py-4 text-secondary">No appointments yet. <a href="{{ url_for('web.patient_appointments') }}#book">Book your first appointment</a>.</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+</section>
+{% endblock %}

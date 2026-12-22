@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Doctors — {{ hospital_name }}{% endblock %}
+{% block page_title %}Find a Doctor{% endblock %}
+{% block page_subtitle %}Meet the specialist teams behind {{ hospital_name }} — sample profiles for this demonstration{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Doctors and nurse" /><div class="section-banner-overlay"><span class="hero-eyebrow">Our Specialists</span><h2>Experience you can trust</h2><p>Choose a department and request an appointment at a time that works for you.</p></div></section>
+<div class="doctor-grid">
+{% for name,role,dept,exp in [
+('Dr Meera Rao','Senior Consultant','Cardiology','15+ years'),
+('Dr Arjun Menon','Consultant','Neurology','12+ years'),
+('Dr Priya Nair','Consultant','Paediatrics','10+ years'),
+('Dr Kavitha Reddy','Senior Consultant','Gynaecology','14+ years'),
+('Dr Rohan Shah','Consultant','Orthopaedics','11+ years'),
+('Dr Ananya Iyer','Consultant','Radiology','9+ years')] %}
+<article class="doctor-card"><div class="doctor-avatar">{{ name.split()[1][0] }}{{ name.split()[2][0] }}</div><h3>{{ name }}</h3><p>{{ role }} · {{ dept }}</p><span class="clinical-chip"><i class="bi bi-award"></i>{{ exp }} experience</span>{% if can_book %}<a class="btn btn-primary w-100 mt-3" href="{{ booking_url_for(dept, name) }}">Book Appointment</a>{% endif %}</article>
+{% endfor %}
+</div>
+{% endblock %}

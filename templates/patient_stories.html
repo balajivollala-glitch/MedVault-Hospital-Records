@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Patient Stories — {{ hospital_name }}{% endblock %}
+{% block page_title %}Patient Stories{% endblock %}
+{% block page_subtitle %}Recovery journeys and experiences from our care community — illustrative stories{% endblock %}
+{% block content %}
+<section class="image-gallery mb-4">
+<figure><img src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="Patient at registration" /><figcaption><strong>“Everything was organised.”</strong><span>Registration to reports in one record</span></figcaption></figure>
+<figure><img src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Clinical team" /><figcaption><strong>“The team explained every step.”</strong><span>Specialist-led, compassionate care</span></figcaption></figure>
+<figure><img src="{{ url_for('static', filename='img/diagnostics.webp') }}" alt="Diagnostics team" /><figcaption><strong>“Reports were ready when I needed them.”</strong><span>Connected lab and imaging</span></figcaption></figure>
+</section>
+<div class="row g-3">{% for title,text in [('Cardiac recovery','A coordinated plan across cardiology, diagnostics, pharmacy and rehabilitation helped one patient return to daily walks with confidence.'),('Family care','Parents could access prescriptions and lab reports securely after every paediatric visit.'),('Preventive health','A routine health package detected risk early and turned it into a practical lifestyle plan.') ] %}<div class="col-12 col-md-4"><article class="module-nav-card"><div class="module-card-icon text-primary bg-primary-subtle"><i class="bi bi-chat-heart"></i></div><h3 class="module-card-title">{{ title }}</h3><p class="module-card-desc">{{ text }}</p></article></div>{% endfor %}</div>
+{% endblock %}

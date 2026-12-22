@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail — {{ app_name }}{% endblock %}
+{% block page_title %}Audit Trail{% endblock %}
+{% block page_subtitle %}Who viewed, uploaded, downloaded, verified or deleted medical records{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/security-operations.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Trust & Accountability</span><h2>A complete trail for every sensitive action</h2><p>Know who accessed, uploaded, downloaded, verified or deleted each medical record.</p></div></section>
+<div id="auditPageRoot"><section class="surface-card">
+  <div class="surface-card-header"><div><h2 class="section-title"><i class="bi bi-shield-check text-primary me-2"></i>Access &amp; Activity Log</h2><p class="section-subtitle mb-0">Immutable operational record for medical-records governance</p></div><button class="btn btn-outline-secondary btn-sm" id="refreshAuditBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th class="ps-4">Time</th><th>User</th><th>Role</th><th>Action</th><th>Details</th><th>IP</th></tr></thead><tbody id="auditTableBody"><tr><td colspan="6" class="text-center py-4 text-secondary">Loading audit trail…</td></tr></tbody></table></div>
+</section></div>
+{% endblock %}

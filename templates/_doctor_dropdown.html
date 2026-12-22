@@ -1,0 +1,36 @@
+{% macro doctor_dropdown(effective_department, selected_doctor, doctors_by_department) %}
+<select class="form-select" name="doctor_name" id="preferredDoctorSelect" aria-label="Preferred doctor">
+  <option value="">No preference — any available doctor</option>
+  {% for doc in doctors_by_department.get(effective_department or 'General Medicine', []) %}
+  <option value="{{ doc }}" {% if doc == selected_doctor %}selected{% endif %}>{{ doc }}</option>
+  {% endfor %}
+</select>
+<script>
+(function () {
+  var DOCTORS = {{ doctors_by_department | tojson }};
+  var doctorSelect = document.getElementById('preferredDoctorSelect');
+  if (!doctorSelect) return;
+  var form = doctorSelect.closest('form');
+  var deptSelect = form ? form.querySelector('select[name="department"]') : null;
+  if (!deptSelect) return;
+  function refreshDoctors(keepSelected) {
+    var current = keepSelected ? doctorSelect.value : '';
+    var doctors = DOCTORS[deptSelect.value] || [];
+    doctorSelect.innerHTML = '';
+    var any = document.createElement('option');
+    any.value = '';
+    any.textContent = 'No preference — any available doctor';
+    doctorSelect.appendChild(any);
+    doctors.forEach(function (name) {
+      var opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      if (name === current) opt.selected = true;
+      doctorSelect.appendChild(opt);
+    });
+  }
+  deptSelect.addEventListener('change', function () { refreshDoctors(false); });
+  refreshDoctors(true);
+})();
+</script>
+{% endmacro %}

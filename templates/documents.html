@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Records — {{ app_name }}{% endblock %}
+{% block page_title %}{{ "My Medical Records" if current_user.role == "patient" else "Medical Records" }}{% endblock %}
+{% block page_subtitle %}{{ module_name }} · {% if current_user.role == "patient" %}Only your own reports and documents{% elif can('documents:verify') %}Review patient documents, verify records, inspect reports and download authorised originals{% else %}Inspect authorised patient documents and reports{% endif %}{% endblock %}
+
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/security-operations.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Medical Records Governance</span><h2>Every record reviewed, verified and accountable</h2><p>Manage pending reviews, verified documents and authorised downloads from one controlled registry.</p></div></section>
+<div id="documentsPageRoot">
+  <section class="surface-card">
+    <div class="surface-card-header flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter by file type" id="fileTypeFilterGroup">
+          <button type="button" class="btn btn-outline-primary active" data-type-filter="all">All</button>
+          <button type="button" class="btn btn-outline-primary" data-type-filter="pdf">PDF</button>
+          <button type="button" class="btn btn-outline-primary" data-type-filter="txt">TXT</button>
+          <button type="button" class="btn btn-outline-primary" data-type-filter="images">Images</button>
+        </div>
+        <span class="small text-secondary ms-1" id="libraryCountLabel">Loading...</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="input-group input-group-sm" style="width: 240px;">
+          <span class="input-group-text text-secondary">
+            <i class="bi bi-funnel"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control"
+            id="tableFilterInput"
+            placeholder="Filter patient, file or MRN..."
+            aria-label="Filter uploaded documents"
+          />
+        </div>
+        <select class="form-select form-select-sm document-sort-select" id="documentSortSelect" aria-label="Sort documents">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="size">Largest first</option>
+          <option value="words">Most words</option>
+          <option value="visuals">Most visuals</option>
+        </select>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshDocumentsBtn">
+          <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+        <a href="{{ url_for('web.upload_page') }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-plus-lg me-1"></i>Upload Record
+        </a>
+      </div>
+    </div>
+
+    <div class="surface-card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="documentsTable">
+          <thead>
+            <tr>
+              <th class="ps-4">Medical Record</th>
+              <th>Patient</th><th>Category</th>
+              <th>Size</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Visuals</th>
+              <th>Uploaded</th>
+              <th class="text-end pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="documentsTableBody">
+            <tr>
+              <td colspan="10" class="py-4">
+                <div class="skeleton-row" aria-label="Loading repository records"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

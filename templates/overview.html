@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Admin Dashboard" if current_user.role == "admin" else module_name.replace(" Module","") + " Dashboard" }} — {{ app_name }}{% endblock %}
+{% block page_title %}{{ "Admin Dashboard" if current_user.role == "admin" else module_name.replace(" Module","") + " Dashboard" }}{% endblock %}
+{% block page_subtitle %}{{ module_name }} · Patients, appointments, medical records and pending reviews{% endblock %}
+
+{% block content %}
+<div id="overviewPageRoot">
+  <!-- Corporate Executive Banner -->
+  <section class="hero-banner pro-hero mb-4"><img class="pro-hero-img" src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Doctors and nurse reviewing patient records" /><div class="pro-hero-shade"></div>
+    <div class="row align-items-center g-4 position-relative">
+      <div class="col-12 col-lg-8">
+        <span class="hero-eyebrow">
+          <i class="bi bi-shield-lock-fill me-1"></i>{{ module_name }}
+        </span>
+        <h2 class="hero-heading mt-2 mb-2">
+          Patient Records, Reports &amp; Clinical Search
+        </h2>
+        <p class="hero-copy mb-0">
+          Register patients and manage prescriptions, lab reports, radiology, discharge summaries and clinical documents with role-based access, verification workflow and complete audit logging.
+        </p>
+      </div>
+      <div class="col-12 col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+        {% if current_user.role == 'admin' %}<a href="{{ url_for('web.admin_appointments') }}" class="btn btn-primary px-4 py-2"><i class="bi bi-calendar2-week me-2"></i>All Appointments{% if appointment_stats.pending %} ({{ appointment_stats.pending }} pending){% endif %}</a>{% endif %}
+        {% if can('documents:upload') %}<a href="{{ url_for('web.upload_page') }}" class="btn btn-primary px-4 py-2"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Medical Record</a>{% endif %}
+        {% if can('search') %}<a href="{{ url_for('web.search_page') }}" class="btn btn-light px-4 py-2"><i class="bi bi-search me-2"></i>Clinical Search</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Metrics Row -->
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-primary-subtle text-primary">
+            <i class="bi bi-files"></i>
+          </div>
+          <div>
+            <div class="stat-label">Patients</div>
+            <div class="stat-value" id="statTotalPatients">{{ total_patients }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-slate-subtle text-dark">
+            <i class="bi bi-images"></i>
+          </div>
+          <div>
+            <div class="stat-label">Pending Review</div>
+            <div class="stat-value" id="statPendingReview">{{ pending_review }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-info-subtle text-info-emphasis">
+            <i class="bi bi-fonts"></i>
+          </div>
+          <div>
+            <div class="stat-label">Verified Records</div>
+            <div class="stat-value" id="statVerifiedDocuments">{{ verified_documents }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-success-subtle text-success">
+            <i class="bi bi-hdd"></i>
+          </div>
+          <div>
+            <div class="stat-label">Records Today</div>
+            <div class="stat-value" id="statDocumentsToday">{{ documents_today }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Workspace Modules -->
+  <section class="row g-3 mb-4">
+    {% if can('documents:upload') %}<div class="col-12 col-md-6 col-xl-3">
+      <a href="{{ url_for('web.upload_page') }}" class="module-nav-card">
+        <div class="module-card-icon text-primary bg-primary-subtle">
+          <i class="bi bi-cloud-arrow-up"></i>
+        </div>
+        <h3 class="module-card-title">Upload Medical Record</h3>
+        <p class="module-card-desc">
+          Upload prescriptions, lab reports, radiology and discharge summaries linked to a patient.
+        </p>
+        <span class="module-card-link">Open Module <i class="bi bi-arrow-right ms-1"></i></span>
+      </a>
+    </div>{% endif %}
+    {% if can('search') %}<div class="col-12 col-md-6 col-xl-3">
+      <a href="{{ url_for('web.search_page') }}" class="module-nav-card">
+        <div class="module-card-icon text-primary bg-primary-subtle">
+          <i class="bi bi-search"></i>
+        </div>
+        <h3 class="module-card-title">Clinical Search</h3>
+        <p class="module-card-desc">
+          Search by patient, MRN, diagnosis, report text, category or department.
+        </p>
+        <span class="module-card-link">Open Module <i class="bi bi-arrow-right ms-1"></i></span>
+      </a>
+    </div>{% endif %}
+    {% if can('documents:view') %}<div class="col-12 col-md-6 col-xl-3">
+      <a href="{{ url_for('web.documents_page') }}" class="module-nav-card">
+        <div class="module-card-icon text-primary bg-primary-subtle">
+          <i class="bi bi-archive"></i>
+        </div>
+        <h3 class="module-card-title">Medical Records</h3>
+        <p class="module-card-desc">
+          Review, verify, inspect and download authorised medical records.
+        </p>
+        <span class="module-card-link">Open Module <i class="bi bi-arrow-right ms-1"></i></span>
+      </a>
+    </div>{% endif %}
+    {% if can('analytics:view') %}<div class="col-12 col-md-6 col-xl-3">
+      <a href="{{ url_for('web.statistics_page') }}" class="module-nav-card">
+        <div class="module-card-icon text-primary bg-primary-subtle">
+          <i class="bi bi-bar-chart-line"></i>
+        </div>
+        <h3 class="module-card-title">Reports &amp; Analytics</h3>
+        <p class="module-card-desc">
+          Patient, category, department, verification and storage analytics.
+        </p>
+        <span class="module-card-link">Open Module <i class="bi bi-arrow-right ms-1"></i></span>
+      </a>
+    </div>{% endif %}
+  </section>
+
+  <!-- Recent Activity & Processing Architecture -->
+  <section class="row g-4">
+    {% if can('documents:view') %}<div class="col-12 col-xl-7">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <div>
+            <h2 class="section-title">
+              <i class="bi bi-clock-history text-primary me-2"></i>Recent Medical Records
+            </h2>
+            <p class="section-subtitle mb-0">Latest patient documents awaiting or completing review</p>
+          </div>
+          <a href="{{ url_for('web.documents_page') }}" class="btn btn-outline-primary btn-sm">
+            View Records <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="surface-card-body p-0">
+          <div class="list-group list-group-flush" id="recentDocumentsList">
+            <div class="p-4 text-center text-secondary small">Loading recent activity...</div>
+          </div>
+        </div>
+      </div>
+    </div>{% endif %}
+
+    <div class="col-12 col-xl-5">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <div>
+            <h2 class="section-title">
+              <i class="bi bi-diagram-3 text-primary me-2"></i>Hospital Record Workflow
+            </h2>
+            <p class="section-subtitle mb-0">From patient registration to verified retrieval</p>
+          </div>
+        </div>
+        <div class="surface-card-body">
+          <div class="pipeline-step">
+            <div class="pipeline-badge">1</div>
+            <div>
+              <div class="fw-semibold small text-dark">Binary Signature &amp; Security Check</div>
+              <div class="small text-secondary">Validates file magic bytes, enforces {{ max_upload_mb }} MB cap, and blocks path traversal.</div>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-badge">2</div>
+            <div>
+              <div class="fw-semibold small text-dark">PyMuPDF Text &amp; Visual Extraction</div>
+              <div class="small text-secondary">Extracts normalized per-page text, embedded figures, and page visual snapshots.</div>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-badge">3</div>
+            <div>
+              <div class="fw-semibold small text-dark">Decoupled Object &amp; Metadata Persistence</div>
+              <div class="small text-secondary">Stores binaries in <code>uploads/</code> (S3-ready) and page/asset metadata in SQLite.</div>
+            </div>
+          </div>
+          <div class="pipeline-step mb-0">
+            <div class="pipeline-badge">4</div>
+            <div>
+              <div class="fw-semibold small text-dark">Visual + Keyword Search Retrieval</div>
+              <div class="small text-secondary">Matches keywords to exact document pages and returns corresponding reference images.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

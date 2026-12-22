@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Patients — {{ app_name }}{% endblock %}
+{% block page_title %}Patient Registry{% endblock %}
+{% block page_subtitle %}{{ module_name }} · {% if can('patients:create') %}Register patients and view{% else %}View{% endif %} MRN records, allergies, conditions and linked medical documents{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Patient Experience</span><h2>Registration without the paperwork pile-up</h2><p>Create a trusted MRN record once, then link every report, prescription and discharge summary to the right patient.</p></div></section>
+<div id="patientsPageRoot">
+  <section class="row g-4">
+    {% if can('patients:create') %}<div class="col-12 col-xl-4">
+      <div class="surface-card">
+        <div class="surface-card-header"><div><h2 class="section-title"><i class="bi bi-person-plus text-primary me-2"></i>Register Patient</h2><p class="section-subtitle mb-0">MRN is generated automatically if left blank</p></div></div>
+        <div class="surface-card-body">
+          <form id="patientForm">
+            <div class="mb-2"><label class="form-label small fw-semibold">Full name *</label><input class="form-control" name="full_name" required placeholder="Patient full name" /></div>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small fw-semibold">MRN</label><input class="form-control" name="mrn" placeholder="Auto" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Date of birth</label><input class="form-control" name="date_of_birth" type="date" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Gender</label><select class="form-select" name="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Blood group</label><select class="form-select" name="blood_group"><option value="">Select</option>{% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}<option>{{ bg }}</option>{% endfor %}</select></div>
+            </div>
+            <div class="mt-2"><label class="form-label small fw-semibold">Phone</label><input class="form-control" name="phone" placeholder="+91 ..." /></div>
+            <div class="mt-2"><label class="form-label small fw-semibold">Primary department</label><select class="form-select" name="primary_department">{% for dept in departments %}<option>{{ dept }}</option>{% endfor %}</select></div>
+            <div class="mt-2"><label class="form-label small fw-semibold">Allergies</label><input class="form-control" name="allergies" placeholder="e.g. Penicillin" /></div>
+            <div class="mt-2"><label class="form-label small fw-semibold">Chronic conditions</label><input class="form-control" name="chronic_conditions" placeholder="e.g. Diabetes, Hypertension" /></div>
+            <div class="alert d-none mt-3 mb-0 py-2 small" id="patientFeedback" role="alert"></div>
+            <button class="btn btn-primary w-100 mt-3" type="submit"><i class="bi bi-person-check me-1"></i>Register Patient</button>
+          </form>
+        </div>
+      </div>
+    </div>{% endif %}
+    <div class="col-12 {% if can('patients:create') %}col-xl-8{% endif %}">
+      <div class="surface-card">
+        <div class="surface-card-header flex-wrap gap-2">
+          <div><h2 class="section-title"><i class="bi bi-people text-primary me-2"></i>Patients</h2><p class="section-subtitle mb-0" id="patientCountLabel">Loading patients…</p></div>
+          <div class="input-group input-group-sm" style="width:280px"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" id="patientSearchInput" placeholder="Search name, MRN or phone" /></div>
+        </div>
+        <div class="surface-card-body"><div class="patient-grid" id="patientGrid"><div class="skeleton-row"></div><div class="skeleton-row"></div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

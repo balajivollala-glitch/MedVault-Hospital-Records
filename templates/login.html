@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Sign In — {{ app_name }}{% endblock %}
+{% block page_title %}Secure Sign In{% endblock %}
+{% block page_subtitle %}Authorised hospital staff and patients only{% endblock %}
+{% block content %}
+<section class="login-hero">
+  <div class="login-visual has-photo"><img class="login-photo" src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Clinical team reviewing a digital patient record" /><div class="login-photo-shade"></div><div class="login-visual-content">
+    <span class="hero-eyebrow"><i class="bi bi-shield-lock-fill me-1"></i>Confidential Medical Records</span>
+    <h2>Every patient record.<br>Secure, searchable, ready.</h2>
+    <p>Access prescriptions, lab reports, radiology, discharge summaries and clinical documents with role-based permissions and a complete audit trail.</p>
+    <div class="login-feature-grid">
+      <div><i class="bi bi-people"></i><strong>Patient Registry</strong><span>MRN-based records</span></div>
+      <div><i class="bi bi-search"></i><strong>Clinical Search</strong><span>Find reports in seconds</span></div>
+      <div><i class="bi bi-shield-check"></i><strong>Audit Trail</strong><span>Every view logged</span></div>
+      <div><i class="bi bi-images"></i><strong>Medical Visuals</strong><span>Scans &amp; page previews</span></div>
+    </div>
+    </div>
+  </div>
+  <div class="surface-card login-card">
+    <div class="surface-card-body p-4">
+      <div class="brand-icon mb-3"><i class="bi bi-heart-pulse-fill"></i></div>
+      <h2 class="h4 fw-bold">Welcome to MedVault</h2>
+      <p class="text-secondary small">Sign in with your hospital username or email.</p>
+      {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label class="form-label fw-semibold small" for="username">Username or email</label>
+        <input class="form-control mb-3" id="username" name="username" autocomplete="username" required autofocus />
+        <label class="form-label fw-semibold small" for="password">Password</label>
+        <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password" required />
+        <button class="btn btn-primary w-100 py-2" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In Securely</button>
+      </form>
+      <div class="secure-note mt-3"><i class="bi bi-shield-lock-fill"></i><span>Protected by role-based access, session security and complete audit logging.</span></div>
+      <p class="small text-secondary mt-3 mb-0">Forgot access? Contact Medical Records or hospital IT support.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

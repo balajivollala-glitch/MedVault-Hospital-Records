@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Text &amp; Visual Search — {{ app_name }}{% endblock %}
+{% block page_title %}Clinical Search{% endblock %}
+{% block page_subtitle %}Search patient records by keyword, MRN, diagnosis, report, category or department{% endblock %}
+
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Clinical Search</span><h2>Find the right report before the consultation starts</h2><p>Search extracted text, captions and visuals across authorised patient records in seconds.</p></div></section>
+<div id="searchPageRoot">
+  <section class="surface-card mb-4">
+    <div class="surface-card-body">
+      <form id="searchForm" data-initial-query="{{ initial_query }}" data-initial-mode="{{ initial_mode }}">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-lg">
+            <div class="input-group input-group-lg">
+              <span class="input-group-text text-secondary">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                id="searchQueryInput"
+                value="{{ initial_query }}"
+                placeholder="Search patient, MRN, diagnosis, lab test, medicine, report..."
+                aria-label="Search keywords"
+              />
+            </div>
+          </div>
+          <div class="col-6 col-lg-auto">
+            <select class="form-select form-select-lg fs-6" id="searchModeSelect" aria-label="Keyword match mode">
+              <option value="all" {% if initial_mode == 'all' %}selected{% endif %}>Match ALL keywords</option>
+              <option value="any" {% if initial_mode == 'any' %}selected{% endif %}>Match ANY keyword</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg fs-6 px-4 flex-grow-1" id="searchSubmitBtn">
+              Search
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-lg fs-6" id="clearSearchBtn">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-2 mt-3">
+          <div class="col-12 col-md-4"><select class="form-select" id="searchCategoryFilter" aria-label="Filter by category"><option value="">All categories</option>{% for category in document_categories %}<option>{{ category }}</option>{% endfor %}</select></div>
+          <div class="col-12 col-md-4"><select class="form-select" id="searchDepartmentFilter" aria-label="Filter by department"><option value="">All departments</option>{% for dept in departments %}<option>{{ dept }}</option>{% endfor %}</select></div>
+          <div class="col-12 col-md-4"><select class="form-select" id="searchStatusFilter" aria-label="Filter by workflow status"><option value="">All statuses</option><option value="pending_review">Pending Review</option><option value="verified">Verified</option></select></div>
+        </div>
+        <div class="recent-searches d-none mt-3" id="recentSearchesWrap">
+          <span class="small text-secondary me-1"><i class="bi bi-clock-history me-1"></i>Recent:</span>
+          <span id="recentSearchesList" class="d-inline-flex flex-wrap gap-1"></span>
+          <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="clearRecentSearchesBtn">Clear</button>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
+          <div class="small text-secondary" id="searchMetaBar">
+            Enter keywords to query indexed documents and reference images.
+          </div>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="visualOnlySwitch" />
+            <label class="form-check-label small fw-medium text-dark" for="visualOnlySwitch">
+              Only results with images
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="searchResultsContainer" class="search-results-page-list">
+    <div class="empty-state-box">
+      <i class="bi bi-search empty-state-icon"></i>
+      <p class="fw-medium text-dark mb-1">Enterprise Search Ready</p>
+      <p class="small text-secondary mb-0">
+        Search keywords appearing in documents or reference image descriptions to view highlighted text and matching visuals.
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Departments — {{ hospital_name }}{% endblock %}
+{% block page_title %}Departments &amp; Centres of Excellence{% endblock %}
+{% block page_subtitle %}Multidisciplinary specialist care supported by diagnostics and digital records{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Specialist clinical team" /><div class="section-banner-overlay"><span class="hero-eyebrow">Centres of Excellence</span><h2>One team around every patient</h2><p>Doctors, nurses, diagnostics, pharmacy and rehabilitation coordinate through a single medical record.</p></div></section>
+<div class="excellence-grid">
+{% for img,title,text,items,dept in [
+('hero-clinical-team.webp','Cardiac Sciences','Heart health from prevention to rehabilitation.','Cardiology · Cardiac Surgery · Rehabilitation','Cardiology'),
+('diagnostics.webp','Diagnostics & Imaging','Accurate reports, digitally connected.','Laboratory · Radiology · Pathology','Radiology'),
+('patient-registration.webp','Mother, Child & Family','Compassionate care for growing families.','Obstetrics · Paediatrics · Family Medicine','Paediatrics'),
+('security-operations.webp','Digital Health','Secure access for patients and care teams.','Medical Records · Teleconsultation · Audit','General Medicine')] %}
+<article><img src="{{ url_for('static', filename='img/' ~ img) }}" alt="{{ title }}" /><div><h3>{{ title }}</h3><p>{{ text }}</p><small class="text-secondary">{{ items }}</small><br>{% if can_book %}<a href="{{ booking_url_for(dept) }}">Book consultation <i class="bi bi-arrow-right"></i></a>{% endif %}</div></article>
+{% endfor %}
+</div>
+<section class="surface-card mt-4"><div class="surface-card-body"><h2 class="section-title">All Departments</h2><div class="speciality-grid mt-3">{% for dept in departments %}<a href="{{ booking_url_for(dept) if can_book else url_for('web.doctors_page') }}"><i class="bi bi-hospital"></i><span>{{ dept }}</span></a>{% endfor %}</div></div></section>
+{% endblock %}

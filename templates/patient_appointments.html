@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_doctor_dropdown.html" import doctor_dropdown %}
+{% from "_appointment_macros.html" import status_badge, decision %}
+{% block title %}My Appointments — {{ app_name }}{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+{% block page_subtitle %}Patient Module · Book a visit and track the doctor's decision{% endblock %}
+{% block content %}
+{% if confirmation %}<div class="alert alert-success"><h2 class="h5 fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Appointment request sent to the doctor</h2><p class="mb-1">Reference: <strong>{{ confirmation.reference_code }}</strong> · Status: <strong>Pending Doctor Review</strong></p><p class="mb-0">{{ confirmation.department }} · {{ confirmation.preferred_date }} at {{ confirmation.preferred_time }}. The status below updates when the doctor accepts or rejects.</p></div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<section class="row g-4">
+<div class="col-12 col-xl-5" id="book"><div class="surface-card"><div class="surface-card-body p-4">
+<h2 class="section-title"><i class="bi bi-calendar2-plus text-primary me-2"></i>Book Appointment</h2>
+<p class="section-subtitle">Your request goes to the Doctor Module first for accept / reject.</p>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label fw-semibold small">Your name *</label><input class="form-control" name="patient_name" required value="{{ patient_record.full_name if patient_record else current_user.full_name }}" /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Mobile number *</label><input class="form-control" name="phone" required placeholder="+91 ..." value="{{ patient_record.phone if patient_record else '' }}" /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Email</label><input class="form-control" name="email" type="email" value="{{ patient_record.email if patient_record and patient_record.email else current_user.email }}" /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Department</label><select class="form-select" name="department">{% for dept in departments %}<option {% if selected_department == dept or (not selected_department and patient_record and patient_record.primary_department == dept) %}selected{% endif %}>{{ dept }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Preferred doctor</label>{{ doctor_dropdown(selected_department or (patient_record.primary_department if patient_record else 'General Medicine'), selected_doctor, doctors_by_department) }}</div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Visit type</label><select class="form-select" name="visit_type"><option>Hospital Visit</option><option>Teleconsultation</option><option>Health Package</option><option>Second Opinion</option></select></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Preferred date *</label><input class="form-control" name="preferred_date" type="date" required /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Preferred time *</label><select class="form-select" name="preferred_time"><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option></select></div>
+<div class="col-12"><label class="form-label fw-semibold small">Reason for visit</label><textarea class="form-control" name="reason" rows="3" maxlength="500" placeholder="Briefly describe your concern"></textarea></div>
+</div>
+<button class="btn btn-primary btn-lg w-100 mt-4" type="submit"><i class="bi bi-send me-2"></i>Send Request to Doctor</button>
+</form>
+</div></div></div>
+<div class="col-12 col-xl-7"><div class="surface-card">
+<div class="surface-card-header"><div><h2 class="section-title"><i class="bi bi-calendar2-week text-primary me-2"></i>My Appointments ({{ appointment_stats.total }})</h2><p class="section-subtitle mb-0">Pending {{ appointment_stats.pending }} · Accepted {{ appointment_stats.accepted }} · Rejected {{ appointment_stats.rejected }}</p></div></div>
+<div class="surface-card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th class="ps-4">Reference</th><th>Department</th><th>Date &amp; Time</th><th>Status</th><th>Doctor Decision</th></tr></thead>
+<tbody>
+{% for a in appointments %}
+<tr><td class="ps-4 fw-semibold">{{ a.reference_code }}</td><td>{{ a.department }}{% if a.doctor_name %}<div class="small text-secondary">{{ a.doctor_name }}</div>{% endif %}{% if a.reason %}<div class="small"><span class="fw-semibold">Reason:</span> {{ a.reason }}</div>{% endif %}</td><td>{{ a.preferred_date }} · {{ a.preferred_time }}<div class="small text-secondary">{{ a.visit_type }}</div></td><td>{{ status_badge(a.status) }}</td><td>{{ decision(a) }}</td></tr>
+{% else %}
+<tr><td colspan="5" class="text-center py-4 text-secondary">No appointments yet. Book one using the form.</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+</div></div>
+</section>
+{% endblock %}

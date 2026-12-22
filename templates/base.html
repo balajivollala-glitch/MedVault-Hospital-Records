@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    <meta name="user-permissions" content="{{ user_permissions|join(',') }}" />
+    <meta name="user-role" content="{{ current_user.role if current_user else '' }}" />
+    <meta name="description" content="MedVault — secure hospital medical records, patient documents, lab reports, radiology and clinical search." />
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <script>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem("docuSearchTheme") || "auto";
+          const dark = savedTheme === "dark" || (savedTheme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.bsTheme = dark ? "dark" : "light";
+          document.documentElement.dataset.themePreference = savedTheme;
+          if (localStorage.getItem("docuSearchSidebar") === "collapsed") {
+            document.documentElement.classList.add("sidebar-collapsed");
+          }
+        } catch (_err) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+    <div class="utility-bar">
+      <div class="utility-inner">
+        <span><i class="bi bi-telephone-fill"></i> Emergency 1066</span>
+        <span class="d-none d-md-inline"><i class="bi bi-clock-fill"></i> 24×7 Emergency &amp; Diagnostics</span>
+        <span class="ms-auto d-flex gap-3">
+          {% if can_book %}<a href="{{ booking_url }}">Book Appointment</a>{% endif %}
+          <a href="{{ url_for('web.health_packages_page') }}">Health Packages</a>
+          {% if current_user %}<a href="{{ dashboard_url }}">{{ module_name }}</a>{% else %}<a href="{{ url_for('auth.login') }}">Sign In</a>{% endif %}
+        </span>
+      </div>
+    </div>
+    <div class="app-shell">
+      <!-- Mobile Sidebar Backdrop -->
+      <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
+
+      <!-- Corporate Executive Sidebar -->
+      <aside class="app-sidebar" id="appSidebar" aria-label="Primary Navigation">
+        <a href="{{ dashboard_url }}" class="sidebar-brand text-decoration-none">
+          <div class="brand-icon">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+          <div>
+            <div class="brand-title">{{ app_name }}</div>
+            <div class="brand-subtitle">{{ hospital_name }}{% if current_user %} · {{ module_name }}{% else %} · Medical Records{% endif %}</div>
+          </div>
+        </a>
+
+        <nav class="sidebar-nav">
+          {# Module menus: a role only ever sees its own module. Anything it
+             has no access to is not rendered here and is blocked server-side. #}
+          {% if current_user %}
+          <div class="nav-group-label">{{ module_name }}</div>
+          {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('web.admin_dashboard') }}" class="sidebar-link {% if request.endpoint in ['web.admin_dashboard','web.overview'] %}active{% endif %}"><i class="bi bi-grid-1x2"></i><span>Admin Dashboard</span></a>
+          <a href="{{ url_for('web.patients_page') }}" class="sidebar-link {% if request.endpoint == 'web.patients_page' %}active{% endif %}"><i class="bi bi-people"></i><span>Patients Registry</span></a>
+          <a href="{{ url_for('web.admin_appointments') }}" class="sidebar-link {% if request.endpoint == 'web.admin_appointments' %}active{% endif %}"><i class="bi bi-calendar2-week"></i><span>All Appointments</span>{% if pending_appointments_count %}<span class="nav-count-pill">{{ pending_appointments_count }} pending</span>{% endif %}</a>
+          <a href="{{ url_for('web.admin_appointments') }}#book" class="sidebar-link"><i class="bi bi-calendar2-plus"></i><span>Book Appointment for Patient</span></a>
+          <a href="{{ url_for('web.upload_page') }}" class="sidebar-link {% if request.endpoint == 'web.upload_page' %}active{% endif %}"><i class="bi bi-cloud-arrow-up"></i><span>Upload Medical Record</span></a>
+          <a href="{{ url_for('web.search_page') }}" class="sidebar-link {% if request.endpoint == 'web.search_page' %}active{% endif %}"><i class="bi bi-search"></i><span>Clinical Search</span></a>
+          <a href="{{ url_for('web.documents_page') }}" class="sidebar-link {% if request.endpoint == 'web.documents_page' %}active{% endif %}"><i class="bi bi-archive"></i><span>Medical Records</span><span class="nav-count-pill" id="sidebarDocCount">{{ total_documents_count }}</span></a>
+          <a href="{{ url_for('web.statistics_page') }}" class="sidebar-link {% if request.endpoint == 'web.statistics_page' %}active{% endif %}"><i class="bi bi-bar-chart-line"></i><span>Reports &amp; Analytics</span></a>
+          <a href="{{ url_for('web.audit_page') }}" class="sidebar-link {% if request.endpoint == 'web.audit_page' %}active{% endif %}"><i class="bi bi-shield-check"></i><span>Audit Trail</span></a>
+          {% elif current_user.role == 'doctor' %}
+          <a href="{{ url_for('web.doctor_dashboard') }}" class="sidebar-link {% if request.endpoint == 'web.doctor_dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2"></i><span>Doctor Dashboard</span></a>
+          <a href="{{ url_for('web.doctor_appointments', status='pending') }}" class="sidebar-link"><i class="bi bi-inbox"></i><span>Appointment Requests</span>{% if pending_appointments_count %}<span class="nav-count-pill">{{ pending_appointments_count }} pending</span>{% endif %}</a>
+          <a href="{{ url_for('web.doctor_appointments') }}" class="sidebar-link {% if request.endpoint == 'web.doctor_appointments' %}active{% endif %}"><i class="bi bi-calendar2-week"></i><span>Total Appointments</span></a>
+          <a href="{{ url_for('web.patients_page') }}" class="sidebar-link {% if request.endpoint == 'web.patients_page' %}active{% endif %}"><i class="bi bi-people"></i><span>Patients</span></a>
+          <a href="{{ url_for('web.search_page') }}" class="sidebar-link {% if request.endpoint == 'web.search_page' %}active{% endif %}"><i class="bi bi-search"></i><span>Clinical Search</span></a>
+          <a href="{{ url_for('web.documents_page') }}" class="sidebar-link {% if request.endpoint == 'web.documents_page' %}active{% endif %}"><i class="bi bi-archive"></i><span>Medical Records</span><span class="nav-count-pill" id="sidebarDocCount">{{ total_documents_count }}</span></a>
+          <a href="{{ url_for('web.upload_page') }}" class="sidebar-link {% if request.endpoint == 'web.upload_page' %}active{% endif %}"><i class="bi bi-cloud-arrow-up"></i><span>Upload Medical Record</span></a>
+          {% elif current_user.role == 'patient' %}
+          <a href="{{ url_for('web.home_page') }}" class="sidebar-link {% if request.endpoint == 'web.home_page' %}active{% endif %}"><i class="bi bi-house-heart"></i><span>Hospital Home</span></a>
+          <a href="{{ url_for('web.patient_dashboard') }}" class="sidebar-link {% if request.endpoint == 'web.patient_dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2"></i><span>Patient Dashboard</span></a>
+          <a href="{{ url_for('web.patient_appointments') }}" class="sidebar-link {% if request.endpoint == 'web.patient_appointments' %}active{% endif %}"><i class="bi bi-calendar2-week"></i><span>My Appointments</span></a>
+          <a href="{{ url_for('web.patient_appointments') }}#book" class="sidebar-link"><i class="bi bi-calendar2-plus"></i><span>Book Appointment</span></a>
+          <a href="{{ url_for('web.documents_page') }}" class="sidebar-link {% if request.endpoint == 'web.documents_page' %}active{% endif %}"><i class="bi bi-folder2-open"></i><span>My Medical Records</span></a>
+          {% else %}
+          <a href="{{ url_for('web.overview') }}" class="sidebar-link {% if request.endpoint == 'web.overview' %}active{% endif %}"><i class="bi bi-grid-1x2"></i><span>{{ module_name.replace(' Module','') }} Dashboard</span></a>
+          {% if can('patients:view') %}<a href="{{ url_for('web.patients_page') }}" class="sidebar-link {% if request.endpoint == 'web.patients_page' %}active{% endif %}"><i class="bi bi-people"></i><span>Patients</span></a>{% endif %}
+          {% if can('appointments:view') %}<a href="{{ url_for('web.appointments_page') }}" class="sidebar-link {% if request.endpoint == 'web.appointments_page' %}active{% endif %}"><i class="bi bi-calendar2-week"></i><span>Appointments</span>{% if pending_appointments_count %}<span class="nav-count-pill">{{ pending_appointments_count }} pending</span>{% endif %}</a>{% endif %}
+          {% if can('appointments:book') %}<a href="{{ booking_url }}" class="sidebar-link"><i class="bi bi-calendar2-plus"></i><span>Book Appointment</span></a>{% endif %}
+          {% if can('documents:upload') %}<a href="{{ url_for('web.upload_page') }}" class="sidebar-link {% if request.endpoint == 'web.upload_page' %}active{% endif %}"><i class="bi bi-cloud-arrow-up"></i><span>Upload Medical Record</span></a>{% endif %}
+          {% if can('search') %}<a href="{{ url_for('web.search_page') }}" class="sidebar-link {% if request.endpoint == 'web.search_page' %}active{% endif %}"><i class="bi bi-search"></i><span>Clinical Search</span></a>{% endif %}
+          {% if can('documents:view') %}<a href="{{ url_for('web.documents_page') }}" class="sidebar-link {% if request.endpoint == 'web.documents_page' %}active{% endif %}"><i class="bi bi-archive"></i><span>Medical Records</span><span class="nav-count-pill" id="sidebarDocCount">{{ total_documents_count }}</span></a>{% endif %}
+          {% if can('analytics:view') %}<a href="{{ url_for('web.statistics_page') }}" class="sidebar-link {% if request.endpoint == 'web.statistics_page' %}active{% endif %}"><i class="bi bi-bar-chart-line"></i><span>Reports &amp; Analytics</span></a>{% endif %}
+          {% if can('audit:view') %}<a href="{{ url_for('web.audit_page') }}" class="sidebar-link {% if request.endpoint == 'web.audit_page' %}active{% endif %}"><i class="bi bi-shield-check"></i><span>Audit Trail</span></a>{% endif %}
+          {% endif %}
+          {% endif %}
+          <div class="nav-group-label mt-3">Hospital</div>
+          {% if not current_user or current_user.role != 'patient' %}<a href="{{ url_for('web.home_page') }}" class="sidebar-link" title="Hospital Home"><i class="bi bi-house-heart"></i><span>Hospital Home</span></a>{% endif %}
+          <a href="{{ url_for('web.departments_page') }}" class="sidebar-link" title="Departments"><i class="bi bi-diagram-3"></i><span>Departments</span></a>
+          <a href="{{ url_for('web.doctors_page') }}" class="sidebar-link" title="Doctors"><i class="bi bi-person-badge"></i><span>Doctors</span></a>
+          {% if can_book and not current_user %}<a href="{{ booking_url }}" class="sidebar-link" title="Book Appointment"><i class="bi bi-calendar2-check"></i><span>Book Appointment</span></a>{% endif %}
+          <a href="{{ url_for('web.health_packages_page') }}" class="sidebar-link" title="Health Packages"><i class="bi bi-clipboard2-pulse"></i><span>Health Packages</span></a>
+          <a href="{{ url_for('web.patient_stories_page') }}" class="sidebar-link" title="Patient Stories"><i class="bi bi-chat-heart"></i><span>Patient Stories</span></a>
+          <a href="{{ url_for('web.about_page') }}" class="sidebar-link" title="About"><i class="bi bi-hospital"></i><span>About</span></a>
+          <a href="{{ url_for('web.features_page') }}" class="sidebar-link" title="Features"><i class="bi bi-stars"></i><span>Features</span></a>
+          <a href="{{ url_for('web.faq_page') }}" class="sidebar-link" title="FAQ"><i class="bi bi-question-circle"></i><span>FAQ</span></a>
+          <a href="{{ url_for('web.contact_page') }}" class="sidebar-link" title="Contact &amp; Support"><i class="bi bi-headset"></i><span>Contact &amp; Support</span></a>
+          <a href="{{ url_for('web.privacy_security_page') }}" class="sidebar-link" title="Privacy &amp; Security"><i class="bi bi-lock"></i><span>Privacy &amp; Security</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          {% if current_user %}
+          <div class="user-card mb-2">
+            <div class="user-avatar">{{ current_user.full_name[:1] }}</div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="text-white fw-semibold small text-truncate">{{ current_user.full_name }}</div>
+              <div class="small text-slate-300 text-capitalize">{{ current_user.role.replace('_', ' ') }}{% if current_user.department %} · {{ current_user.department }}{% endif %}</div><div class="module-badge">{{ module_name }}</div>
+            </div>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="btn btn-sm btn-outline-light" type="submit" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+            </form>
+          </div>
+          {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100 mb-2"><i class="bi bi-box-arrow-in-right me-1"></i>Staff / Patient Sign In</a>
+          {% endif %}
+          <div class="backend-pill-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-semibold text-white">Secure Hospital System</span>
+              <span class="status-dot-online" title="Operational"></span>
+            </div>
+            <div class="small text-slate-300 d-flex justify-content-between mb-1">
+              <span>Database</span>
+              <span class="corp-env-badge text-uppercase">{{ database_backend }}</span>
+            </div>
+            <div class="small text-slate-300 d-flex justify-content-between">
+              <span>File Storage</span>
+              <span class="corp-env-badge text-uppercase">{{ storage_backend }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="app-main">
+        <header class="app-header">
+          <div class="d-flex align-items-center gap-3">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex icon-btn"
+              id="sidebarCollapseBtn"
+              aria-label="Collapse sidebar"
+              aria-expanded="true"
+              title="Collapse sidebar"
+            >
+              <i class="bi bi-layout-sidebar-inset fs-5"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm d-lg-none"
+              id="mobileMenuBtn"
+              aria-label="Toggle sidebar navigation"
+            >
+              <i class="bi bi-list fs-5"></i>
+            </button>
+            <div>
+              <h1 class="page-title mb-0">{% block page_title %}Document Management Dashboard{% endblock %}</h1>
+              <p class="page-subtitle mb-0 d-none d-sm-block">
+                {% block page_subtitle %}Enterprise text extraction, visual indexing, and keyword retrieval{% endblock %}
+              </p>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            {% if can('search') %}<form
+              class="header-quick-search d-none d-md-flex"
+              action="{{ url_for('web.search_page') }}"
+              method="get"
+            >
+              <div class="input-group input-group-sm">
+                <span class="input-group-text border-end-0 text-secondary">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input
+                  type="search"
+                  name="q"
+                  class="form-control border-start-0"
+                  placeholder="Search patient, MRN, report, diagnosis..."
+                  aria-label="Quick keyword search"
+                  value="{{ request.args.get('q', '') }}"
+                  id="headerQuickSearchInput"
+                />
+                <span class="input-group-text border-start-0 text-secondary shortcut-hint" title="Keyboard shortcut"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+              </div>
+            </form>{% endif %}
+            <button type="button" class="btn btn-outline-secondary btn-sm icon-btn" id="themeToggleBtn" aria-label="Toggle colour theme" title="Theme: Auto">
+              <i class="bi bi-circle-half"></i>
+            </button>
+            {% if can('documents:upload') %}<a href="{{ url_for('web.upload_page') }}" class="btn btn-primary btn-sm px-3">
+              <i class="bi bi-plus-lg me-1"></i>Upload Record
+            </a>{% elif can_book %}<a href="{{ booking_url }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-calendar2-plus me-1"></i>Book Appointment</a>{% endif %}
+          </div>
+        </header>
+
+        <main class="app-content" id="mainContent" tabindex="-1">
+          {% block content %}{% endblock %}
+          <footer class="hospital-footer">
+            <div class="row g-4">
+              <div class="col-12 col-lg-4"><div class="footer-brand"><span><i class="bi bi-heart-pulse-fill"></i></span>{{ hospital_name }}</div><p>Advanced multispeciality care with secure, connected medical records for patients and care teams.</p><strong><i class="bi bi-telephone-fill me-2"></i>Emergency 1066</strong></div>
+              <div class="col-6 col-lg-2"><h3>Patients</h3>{% if can_book %}<a href="{{ booking_url }}">Book Appointment</a>{% endif %}<a href="{{ url_for('web.doctors_page') }}">Find a Doctor</a><a href="{{ url_for('web.health_packages_page') }}">Health Packages</a><a href="{{ dashboard_url }}">My Panel</a></div>
+              <div class="col-6 col-lg-2"><h3>Hospital</h3><a href="{{ url_for('web.departments_page') }}">Departments</a><a href="{{ url_for('web.patient_stories_page') }}">Patient Stories</a><a href="{{ url_for('web.about_page') }}">About Us</a><a href="{{ url_for('web.features_page') }}">Digital Health</a></div>
+              <div class="col-6 col-lg-2"><h3>Support</h3><a href="{{ url_for('web.faq_page') }}">FAQ</a><a href="{{ url_for('web.contact_page') }}">Contact</a><a href="{{ url_for('web.privacy_security_page') }}">Privacy &amp; Security</a></div>
+              <div class="col-6 col-lg-2"><h3>Quick Care</h3><a href="{{ url_for('web.departments_page') }}">Emergency Medicine</a><a href="{{ url_for('web.departments_page') }}">Diagnostics</a><a href="{{ url_for('web.departments_page') }}">Cardiac Sciences</a><a href="{{ url_for('web.departments_page') }}">Mother &amp; Child</a></div>
+            </div>
+            <div class="footer-bottom"><span>© {{ hospital_name }} · Powered by MedVault</span><span>Emergency · Appointments · Diagnostics · Medical Records</span></div>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <!-- Shared Document Inspector Modal (Text + Visual Assets) -->
+    <div class="modal fade" id="documentPreviewModal" tabindex="-1" aria-labelledby="previewModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header">
+            <div>
+              <h5 class="modal-title fw-semibold" id="previewModalTitle">Document Inspector</h5>
+              <div class="small text-secondary" id="previewModalMeta"></div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="previewModalAssetsSection" class="d-none mb-4">
+              <div class="corp-section-kicker mb-2">Extracted Visuals &amp; Reference Snapshots</div>
+              <div class="visual-asset-grid" id="previewModalAssetsGrid"></div>
+            </div>
+            <div class="corp-section-kicker mb-2">Normalized Extracted Text</div>
+            <pre class="extracted-text-viewer mb-0" id="previewModalText"></pre>
+          </div>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="copyExtractedTextBtn">
+              <i class="bi bi-clipboard me-1"></i>Copy Extracted Text
+            </button>
+            <div class="d-flex gap-2">
+              <a href="#" class="btn btn-outline-primary btn-sm" id="modalDownloadBtn">
+                <i class="bi bi-download me-1"></i>Download Original
+              </a>
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Visual Reference Lightbox Modal -->
+    <div class="modal fade" id="visualInspectorModal" tabindex="-1" aria-labelledby="visualModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header">
+            <div>
+              <h5 class="modal-title fw-semibold" id="visualModalTitle">Reference Visual</h5>
+              <div class="small text-secondary" id="visualModalMeta"></div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center visual-modal-body">
+            <img src="" alt="Reference visual preview" class="img-fluid rounded border bg-white shadow-sm" id="visualModalImg" />
+          </div>
+          <div class="modal-footer justify-content-between">
+            <span class="small text-secondary" id="visualModalCaption"></span>
+            <div class="d-flex gap-2">
+              <a href="#" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm" id="visualModalOpenRawBtn">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Resolution
+              </a>
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header">
+            <h5 class="modal-title fw-semibold" id="deleteModalLabel">Confirm Document Deletion</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-1">Remove <strong id="deleteDocName"></strong> from the repository?</p>
+            <p class="small text-secondary mb-0">
+              This permanently deletes the original file, extracted visual assets, and SQLite search index entries.
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">
+              <i class="bi bi-trash me-1"></i>Delete Permanently
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

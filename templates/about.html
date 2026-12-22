@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}About — {{ app_name }}{% endblock %}
+{% block page_title %}About MedVault{% endblock %}
+{% block page_subtitle %}A secure medical-records platform for modern hospitals{% endblock %}
+{% block content %}
+<section class="public-hero pro-public mb-4"><img class="pro-hero-img" src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Hospital clinical team" /><div class="pro-hero-shade"></div><div class="position-relative">
+  <span class="hero-eyebrow"><i class="bi bi-hospital me-1"></i>{{ hospital_name }}</span>
+  <h2>Medical records should be available in seconds — and protected like they matter.</h2>
+  <p>MedVault brings patient registration, prescriptions, lab reports, radiology, discharge summaries and clinical documents into one searchable, role-controlled hospital system.</p>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-primary px-4" href="{{ url_for('auth.login') }}">Sign In</a><a class="btn btn-light px-4" href="{{ url_for('web.features_page') }}">Explore Features</a></div>
+  </div>
+</section>
+<section class="image-gallery mb-4">
+  <figure><img src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="Patient registration desk" /><figcaption><strong>Patient access</strong><span>Warm, organised registration</span></figcaption></figure>
+  <figure><img src="{{ url_for('static', filename='img/diagnostics.webp') }}" alt="Laboratory and radiology diagnostics" /><figcaption><strong>Diagnostics</strong><span>Lab and imaging, connected</span></figcaption></figure>
+  <figure><img src="{{ url_for('static', filename='img/security-operations.webp') }}" alt="Medical records security operations" /><figcaption><strong>Governance</strong><span>Security and audit by design</span></figcaption></figure>
+</section>
+<section class="row g-3 mb-4">
+  {% for icon,title,text in [
+    ('bi-people','Patient-centred','Every document is linked to a patient MRN, department, category and encounter.'),
+    ('bi-search','Instant clinical search','Search extracted text, captions, filenames and matched page visuals.'),
+    ('bi-shield-check','Governed access','Doctors, nurses, lab, radiology, reception, records staff and patients see only what their role allows.'),
+    ('bi-clipboard2-pulse','Review workflow','New records enter pending review and are verified by authorised clinical or records staff.')] %}
+  <div class="col-12 col-md-6 col-xl-3"><div class="module-nav-card"><div class="module-card-icon text-primary bg-primary-subtle"><i class="bi {{ icon }}"></i></div><h3 class="module-card-title">{{ title }}</h3><p class="module-card-desc">{{ text }}</p></div></div>
+  {% endfor %}
+</section>
+<section class="surface-card"><div class="surface-card-body">
+  <h2 class="section-title">Designed for hospital operations</h2>
+  <p class="text-secondary">Reception registers the patient. Lab and radiology upload reports. Doctors search and verify. Medical Records governs retention and audit. Patients access only their own documents. Every sensitive action is logged.</p>
+  <div class="workflow-strip"><span>Register</span><i class="bi bi-arrow-right"></i><span>Upload</span><i class="bi bi-arrow-right"></i><span>Extract</span><i class="bi bi-arrow-right"></i><span>Verify</span><i class="bi bi-arrow-right"></i><span>Search</span><i class="bi bi-arrow-right"></i><span>Audit</span></div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Privacy & Security — {{ app_name }}{% endblock %}
+{% block page_title %}Privacy &amp; Security{% endblock %}
+{% block page_subtitle %}How MedVault protects confidential patient information{% endblock %}
+{% block content %}
+<section class="public-hero compact pro-public mb-4"><img class="pro-hero-img" src="{{ url_for('static', filename='img/security-operations.webp') }}" alt="Healthcare security operations" /><div class="pro-hero-shade"></div><div class="position-relative"><span class="hero-eyebrow"><i class="bi bi-shield-lock-fill me-1"></i>Confidential by design</span><h2>Patient privacy is a clinical safety requirement.</h2><p>MedVault applies least-privilege access, audit logging and secure deployment controls for sensitive medical records.</p></div></section>
+<section class="row g-3">
+{% for icon,title,text in [
+('bi-person-lock','Role-based access','Each hospital role receives only the permissions required for its work. Patients access only their own record.'),
+('bi-key','Secure authentication','Hashed passwords, protected sessions, CSRF protection and login-attempt throttling.'),
+('bi-journal-check','Complete audit trail','Sensitive views and actions are logged with user, role, time and IP address.'),
+('bi-file-earmark-lock','Upload validation','File type, content signature, size, page, image and extraction limits reduce malicious uploads.'),
+('bi-cloud-lock','Secure cloud path','IAM roles instead of hardcoded keys, private S3 storage, HTTPS and managed backups for production.'),
+('bi-eye-slash','Minimum necessary','Search and dashboard views expose only the information needed for the user’s role.')] %}
+<div class="col-12 col-md-6 col-xl-4"><div class="module-nav-card"><div class="module-card-icon text-primary bg-primary-subtle"><i class="bi {{ icon }}"></i></div><h3 class="module-card-title">{{ title }}</h3><p class="module-card-desc">{{ text }}</p></div></div>
+{% endfor %}
+</section>
+<section class="alert alert-warning mt-4"><strong>Compliance note:</strong> Software controls alone do not make a hospital HIPAA, DPDP or NABH compliant. Production use also requires organisational policies, staff training, consent processes, encryption, backups, retention rules, vendor agreements and a formal security review.</section>
+{% endblock %}

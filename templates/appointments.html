@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_appointment_macros.html" import status_badge, booked_by, decision, patient_reason %}
+{% block title %}Appointments — {{ app_name }}{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block page_subtitle %}{{ module_name }} · Booking requests and doctor decisions (read-only){% endblock %}
+{% block content %}
+<section class="surface-card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th class="ps-4">Reference</th><th>Patient</th><th>Patient Reason</th><th>Department</th><th>Date &amp; Time</th><th>Booked From</th><th>Status</th><th>Doctor Decision</th></tr></thead><tbody>
+{% for a in appointments %}<tr><td class="ps-4 fw-semibold">{{ a.reference_code }}</td><td>{{ a.patient_name }}<div class="small text-secondary">{{ a.phone }}</div></td><td style="min-width:220px">{{ patient_reason(a) }}</td><td>{{ a.department }}{% if a.doctor_name %}<div class="small text-secondary">{{ a.doctor_name }}</div>{% endif %}</td><td>{{ a.preferred_date }} · {{ a.preferred_time }}<div class="small text-secondary">{{ a.visit_type }}</div></td><td class="small">{{ booked_by(a) }}</td><td>{{ status_badge(a.status) }}</td><td>{{ decision(a) }}</td></tr>{% else %}<tr><td colspan="8" class="text-center py-4 text-secondary">No appointment requests yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

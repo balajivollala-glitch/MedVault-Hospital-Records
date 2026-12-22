@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ hospital_name }} — Advanced Multispeciality Care{% endblock %}
+{% block page_title %}Welcome to {{ hospital_name }}{% endblock %}
+{% block page_subtitle %}Advanced multispeciality care, connected medical records and compassionate patient experience{% endblock %}
+{% block content %}
+<section class="hospital-hero">
+  <img src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Clinical team reviewing patient care plan" />
+  <div class="hospital-hero-shade"></div>
+  <div class="hospital-hero-content">
+    <span class="hero-eyebrow"><i class="bi bi-heart-pulse-fill me-1"></i>24×7 Emergency &amp; Multispeciality Care</span>
+    <h2>Expert care for every stage of life.</h2>
+    <p>From preventive health checks and specialist consultations to advanced diagnostics, surgery and secure digital medical records — one connected hospital experience.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      {% if can_book %}<a class="btn btn-primary btn-lg px-4" href="{{ booking_url }}"><i class="bi bi-calendar2-check me-2"></i>Book Appointment</a>{% endif %}
+      <a class="btn btn-light btn-lg px-4" href="{{ url_for('web.doctors_page') }}">Find a Doctor</a>
+    </div>
+    <form class="hero-search" action="{{ url_for('web.doctors_page') }}" method="get">
+      <i class="bi bi-search"></i><input name="q" placeholder="Search doctor, department or treatment" aria-label="Search doctor or department" /><button type="submit">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="quick-actions">
+  {% for icon,title,text,url in ([
+    ('bi-calendar2-check','Book Appointment','Choose department, doctor and time',booking_url),
+    ('bi-person-badge','Find a Doctor','Specialists across departments',url_for('web.doctors_page')),
+    ('bi-clipboard2-pulse','Health Packages','Preventive checks for every age',url_for('web.health_packages_page')),
+    ('bi-folder2-open','My Panel','Secure module access',dashboard_url)] if can_book else [
+    ('bi-person-badge','Find a Doctor','Specialists across departments',url_for('web.doctors_page')),
+    ('bi-clipboard2-pulse','Health Packages','Preventive checks for every age',url_for('web.health_packages_page')),
+    ('bi-folder2-open','My Panel','Secure module access',dashboard_url)]) %}
+  <a href="{{ url }}"><span><i class="bi {{ icon }}"></i></span><strong>{{ title }}</strong><small>{{ text }}</small></a>
+  {% endfor %}
+</section>
+
+<section class="hospital-stats">
+  <div><strong>24×7</strong><span>Emergency Care</span></div>
+  <div><strong>30+</strong><span>Specialities</span></div>
+  <div><strong>150+</strong><span>Specialist Doctors</span></div>
+  <div><strong>1</strong><span>Connected Patient Record</span></div>
+</section>
+
+<section class="mt-5">
+  <div class="section-heading"><span>Centres of Excellence</span><h2>Specialised care, multidisciplinary teams</h2><p>Focused institutes bring doctors, diagnostics, nursing and rehabilitation together around the patient.</p></div>
+  <div class="excellence-grid">
+    {% for img,title,text in [
+      ('hero-clinical-team.webp','Cardiac Sciences','Preventive cardiology, imaging, intervention and rehabilitation.'),
+      ('diagnostics.webp','Diagnostics & Imaging','Laboratory, radiology and pathology reports connected to your record.'),
+      ('patient-registration.webp','Mother, Child & Family Care','Warm, organised care for families at every visit.'),
+      ('security-operations.webp','Digital Health & Records','Secure records, audit trails and role-based access.')] %}
+    <article><img src="{{ url_for('static', filename='img/' ~ img) }}" alt="{{ title }}" /><div><h3>{{ title }}</h3><p>{{ text }}</p><a href="{{ url_for('web.departments_page') }}">Explore <i class="bi bi-arrow-right"></i></a></div></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mt-5">
+  <div class="section-heading"><span>Departments</span><h2>Care across every speciality</h2></div>
+  <div class="speciality-grid">
+    {% for icon,name in [('bi-heart-pulse','Cardiology'),('bi-brain','Neurology'),('bi-bandaid','Orthopaedics'),('bi-emoji-smile','Paediatrics'),('bi-gender-female','Gynaecology'),('bi-lungs','Pulmonology'),('bi-droplet','Nephrology'),('bi-eye','Ophthalmology'),('bi-ear','ENT'),('bi-scissors','General Surgery'),('bi-clipboard2-pulse','Emergency Medicine'),('bi-images','Radiology')] %}
+    <a href="{{ booking_url_for(name) if can_book else url_for('web.departments_page') }}"><i class="bi {{ icon }}"></i><span>{{ name }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="cta-band mt-5">
+  <div><span>Preventive Health</span><h2>Know your health before symptoms speak.</h2><p>Choose a health package designed for your age, lifestyle and risk profile.</p></div>
+  <a class="btn btn-light btn-lg px-4" href="{{ url_for('web.health_packages_page') }}">View Health Packages</a>
+</section>
+{% endblock %}

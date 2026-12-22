@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}FAQ — {{ app_name }}{% endblock %}
+{% block page_title %}Frequently Asked Questions{% endblock %}
+{% block page_subtitle %}Help for hospital staff and patients{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Help Centre</span><h2>Answers for staff, patients and medical-records teams</h2><p>Practical guidance for access, uploads, verification, privacy and support.</p></div></section>
+<section class="surface-card"><div class="surface-card-body">
+<div class="accordion" id="faqAccordion">
+{% for q,a in [
+('Who can sign in to MedVault?','Authorised hospital staff and registered patients. Access depends on role: doctor, nurse, receptionist, lab technician, radiologist, medical-records officer, administrator or patient.'),
+('Can a patient see another patient’s records?','No. Patient accounts are linked to one patient record and can access only their own documents.'),
+('What document types are supported?','PDF, TXT, PNG, JPG, JPEG and WEBP up to the configured upload limit. PDFs are text-extracted and page previews are generated.'),
+('How do I find a lab report quickly?','Use Clinical Search, enter keywords such as the test name or patient MRN, then filter by Lab Report category and department.'),
+('What does Pending Review mean?','A newly uploaded medical document is waiting for verification by an authorised doctor, administrator or medical-records officer.'),
+('Who can delete a medical record?','Only administrators and medical-records officers. Deletion is recorded in the audit trail.'),
+('Are scanned documents searchable?','Text-based PDFs are searchable. Image-only scans need a reference caption today; OCR can be added as the next enhancement.'),
+('Is patient data audited?','Yes. Sign-ins, patient views, document views, uploads, downloads, searches, verification and deletion are logged.'),
+('Can this run on AWS?','Yes. The recommended production path is HTTPS load balancer, application servers, S3 for files, managed database, backups, monitoring and IAM roles.'),
+('What should I do if I cannot access a record?','Check that you are signed in with the correct role, then contact Medical Records or hospital IT support.')] %}
+<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">{{ q }}</button></h2><div id="faq{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body text-secondary">{{ a }}</div></div></div>
+{% endfor %}
+</div></div></section>
+{% endblock %}

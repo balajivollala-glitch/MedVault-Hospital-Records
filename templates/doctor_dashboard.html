@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_appointment_macros.html" import status_badge, booked_by, patient_reason %}
+{% block title %}Doctor Dashboard — {{ app_name }}{% endblock %}
+{% block page_title %}Doctor Dashboard{% endblock %}
+{% block page_subtitle %}Doctor Module · Appointment requests, accepted visits and clinical records for {{ current_user.full_name }}{% endblock %}
+{% block content %}
+<section class="hero-banner pro-hero mb-4"><img class="pro-hero-img" src="{{ url_for('static', filename='img/hero-clinical-team.webp') }}" alt="Clinical team reviewing patient care" /><div class="pro-hero-shade"></div>
+  <div class="row align-items-center g-4 position-relative">
+    <div class="col-12 col-lg-8">
+      <span class="hero-eyebrow"><i class="bi bi-person-badge me-1"></i>Doctor Module</span>
+      <h2 class="hero-heading mt-2 mb-2">Welcome, {{ current_user.full_name }}</h2>
+      <p class="hero-copy mb-0">Appointment requests booked from the Patient and Admin modules come to you first. Accept or reject each request — the patient and admin see your decision immediately.</p>
+    </div>
+    <div class="col-12 col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="{{ url_for('web.doctor_appointments', status='pending') }}" class="btn btn-primary px-4 py-2"><i class="bi bi-inbox me-2"></i>Review Requests{% if appointment_stats.pending %} ({{ appointment_stats.pending }}){% endif %}</a>
+      <a href="{{ url_for('web.doctor_appointments') }}" class="btn btn-light px-4 py-2"><i class="bi bi-calendar2-week me-2"></i>Total Appointments</a>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mb-4">
+  {% for label, value, icon in [('Pending Requests', appointment_stats.pending, 'bi-inbox'), ('Accepted', appointment_stats.accepted, 'bi-calendar2-check'), ('Rejected', appointment_stats.rejected, 'bi-calendar2-x'), ('Total Appointments', appointment_stats.total, 'bi-calendar2-week')] %}
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-primary-subtle text-primary"><i class="bi {{ icon }}"></i></div><div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div></div>
+  {% endfor %}
+</section>
+
+<section class="surface-card mb-4">
+  <div class="surface-card-header"><div><h2 class="section-title"><i class="bi bi-inbox text-primary me-2"></i>Appointment Requests Awaiting Your Decision</h2><p class="section-subtitle mb-0">Newest booking channels: Patient module, Admin module, reception and public website</p></div>
+  <a href="{{ url_for('web.doctor_appointments', status='pending') }}" class="btn btn-outline-primary btn-sm">Open Inbox</a></div>
+  <div class="surface-card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th class="ps-4">Reference</th><th>Patient</th><th>Patient Reason</th><th>Department</th><th>Date &amp; Time</th><th>Booked From</th><th>Status</th><th class="text-end pe-4">Decision</th></tr></thead>
+    <tbody>
+    {% for a in pending_appointments %}
+    <tr><td class="ps-4 fw-semibold">{{ a.reference_code }}</td>
+      <td>{{ a.patient_name }}<div class="small text-secondary">{{ a.phone }}</div></td>
+      <td style="min-width:220px">{{ patient_reason(a) }}</td>
+      <td>{{ a.department }}{% if a.doctor_name %}<div class="small text-secondary">Preferred: {{ a.doctor_name }}</div>{% endif %}</td>
+      <td>{{ a.preferred_date }} · {{ a.preferred_time }}<div class="small text-secondary">{{ a.visit_type }}</div></td>
+      <td class="small">{{ booked_by(a) }}</td>
+      <td>{{ status_badge(a.status) }}</td>
+      <td class="text-end pe-4"><div class="d-flex gap-2 justify-content-end">
+        <form method="post" action="{{ url_for('web.doctor_accept_appointment', appointment_id=a.appointment_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check-lg me-1"></i>Accept</button></form>
+        <form method="post" action="{{ url_for('web.doctor_reject_appointment', appointment_id=a.appointment_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-x-lg me-1"></i>Reject</button></form>
+      </div></td></tr>
+    {% else %}
+    <tr><td colspan="8" class="text-center py-4 text-secondary">No pending requests. New patient/admin bookings will appear here first.</td></tr>
+    {% endfor %}
+    </tbody></table></div></div>
+</section>
+
+<section class="row g-3">
+  {% for title, desc, icon, url in [
+    ('Total Appointments','Every request with its status — pending, accepted and rejected.','bi-calendar2-week',url_for('web.doctor_appointments')),
+    ('Patients','View patient registry, MRN, allergies and linked records.','bi-people',url_for('web.patients_page')),
+    ('Clinical Search','Search reports and clinical documents by keyword.','bi-search',url_for('web.search_page')),
+    ('Medical Records','Review and verify patient medical records.','bi-archive',url_for('web.documents_page'))] %}
+  <div class="col-12 col-md-6 col-xl-3"><a href="{{ url }}" class="module-nav-card"><div class="module-card-icon text-primary bg-primary-subtle"><i class="bi {{ icon }}"></i></div><h3 class="module-card-title">{{ title }}</h3><p class="module-card-desc">{{ desc }}</p><span class="module-card-link">Open <i class="bi bi-arrow-right ms-1"></i></span></a></div>
+  {% endfor %}
+</section>
+{% endblock %}

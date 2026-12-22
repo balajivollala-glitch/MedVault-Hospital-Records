@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Ingestion &amp; Upload — {{ app_name }}{% endblock %}
+{% block page_title %}Upload Medical Record{% endblock %}
+{% block page_subtitle %}Link the document to a patient, category and department (max {{ max_upload_mb }} MB){% endblock %}
+
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/diagnostics.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Diagnostics & Clinical Documents</span><h2>From lab bench and radiology suite to verified record</h2><p>Upload reports with patient, category, department and encounter context for safe retrieval.</p></div></section>
+<div id="uploadPageRoot" class="row g-4">
+  <div class="col-12 col-xl-7">
+    <section class="surface-card">
+      <div class="surface-card-header">
+        <div>
+          <h2 class="section-title">
+            <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Medical Document Details
+          </h2>
+          <p class="section-subtitle mb-0">
+            Max {{ max_upload_mb }} MB &middot; Supported:
+            {% for ext in allowed_extensions %}
+              <span class="badge text-bg-light border">.{{ ext }}</span>
+            {% endfor %}
+          </p>
+        </div>
+        <a href="{{ url_for('web.documents_page') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-archive me-1"></i>Registry
+        </a>
+      </div>
+
+      <div class="surface-card-body">
+        <form id="uploadForm" novalidate>
+          <div
+            class="upload-dropzone upload-dropzone-lg"
+            id="uploadDropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Drop a PDF, TXT, or reference image here or click to browse"
+          >
+            <input
+              type="file"
+              id="documentFileInput"
+              name="file"
+              class="d-none"
+              accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+            />
+            <div class="dropzone-icon mb-3">
+              <i class="bi bi-file-earmark-arrow-up"></i>
+            </div>
+            <h3 class="h6 fw-semibold text-dark mb-1">Drag &amp; drop a medical document</h3>
+            <p class="text-secondary small mb-3">
+              Prescriptions, lab reports, radiology, discharge summaries, consent forms and scans
+            </p>
+            <button type="button" class="btn btn-outline-primary btn-sm px-3" id="browseFileBtn">
+              <i class="bi bi-folder2 me-1"></i>Select File
+            </button>
+          </div>
+
+          <!-- Selected File Preview -->
+          <div class="selected-file-box d-none mt-3" id="selectedFileBox">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <img id="selectedFilePreview" class="selected-file-preview d-none" alt="Selected image preview" />
+                <i class="bi bi-file-earmark-check text-primary fs-4" id="selectedFileIcon"></i>
+                <div class="min-w-0">
+                  <div class="fw-semibold text-truncate" id="selectedFileName"></div>
+                  <div class="small text-secondary" id="selectedFileSize"></div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                id="clearSelectedFileBtn"
+                title="Remove selected file"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-2 mt-3">
+            <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="patientSelect">Patient</label><select class="form-select" id="patientSelect" name="patient_id"><option value="">Select patient (recommended)</option></select></div>
+            <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="categorySelect">Document category</label><select class="form-select" id="categorySelect" name="category">{% for category in document_categories %}<option>{{ category }}</option>{% endfor %}</select></div>
+            <div class="col-12 col-md-4"><label class="form-label small fw-semibold" for="departmentSelect">Department</label><select class="form-select" id="departmentSelect" name="department">{% for dept in departments %}<option>{{ dept }}</option>{% endfor %}</select></div>
+            <div class="col-12 col-md-4"><label class="form-label small fw-semibold" for="encounterTypeSelect">Encounter</label><select class="form-select" id="encounterTypeSelect" name="encounter_type"><option>Outpatient</option><option>Inpatient</option><option>Emergency</option><option>Day Care</option><option>Teleconsultation</option></select></div>
+            <div class="col-12 col-md-4"><label class="form-label small fw-semibold" for="documentDateInput">Document date</label><input class="form-control" id="documentDateInput" name="document_date" type="date" /></div>
+          </div>
+
+          <!-- Optional Reference Caption / Keywords (especially useful for reference images) -->
+          <div class="mt-3">
+            <label for="referenceTextInput" class="form-label small fw-semibold text-dark mb-1">
+              Clinical Notes / Search Keywords <span class="text-secondary fw-normal">(Required for searching standalone image files; optional notes for PDF/TXT)</span>
+            </label>
+            <textarea
+              class="form-control form-control-sm"
+              id="referenceTextInput"
+              name="reference_text"
+              rows="2"
+              placeholder="e.g., AWS VPC reference architecture diagram with EC2, S3, and DynamoDB..."
+              maxlength="2000"
+            ></textarea>
+            <div class="d-flex justify-content-between small text-secondary mt-1">
+              <span>Tip: add keywords people will actually search for.</span>
+              <span id="referenceTextCount">0 / 2000</span>
+            </div>
+          </div>
+
+          <div class="upload-progress d-none mt-3" id="uploadProgressWrap" aria-live="polite">
+            <div class="d-flex justify-content-between small mb-1">
+              <span id="uploadProgressLabel">Uploading…</span>
+              <span id="uploadProgressPercent">0%</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="uploadProgressBarWrap">
+              <div class="progress-bar progress-bar-striped progress-bar-animated" id="uploadProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="alert d-none mt-3 mb-0" id="uploadFeedback" role="alert"></div>
+
+          <div class="d-grid mt-3">
+            <button type="submit" class="btn btn-primary py-2" id="uploadSubmitBtn" disabled>
+              <span class="btn-label">
+                <i class="bi bi-lightning-charge me-1"></i>Upload for Review
+              </span>
+              <span class="btn-spinner d-none">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Processing &amp; Extracting Visuals...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Extraction Summary Card -->
+    <section class="surface-card mt-4 d-none" id="uploadResultCard">
+      <div class="surface-card-header">
+        <div>
+          <h2 class="section-title text-success">
+            <i class="bi bi-check-circle-fill me-2"></i>Upload Complete
+          </h2>
+          <p class="section-subtitle mb-0" id="uploadResultSubtitle"></p>
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="uploadResultViewBtn">
+          <i class="bi bi-eye me-1"></i>Inspect Document
+        </button>
+      </div>
+      <div class="surface-card-body">
+        <div class="row g-3 small mb-3" id="uploadResultMetrics"></div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('web.search_page') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-search me-1"></i>Search Index
+          </a>
+          <a href="{{ url_for('web.documents_page') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-archive me-1"></i>Open Registry
+          </a>
+          <a href="#" class="btn btn-outline-secondary btn-sm" id="uploadResultDownloadLink">
+            <i class="bi bi-download me-1"></i>Download Original
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Governance & Security Controls -->
+  <div class="col-12 col-xl-5">
+    <section class="surface-card h-100">
+      <div class="surface-card-header">
+        <div>
+          <h2 class="section-title">
+            <i class="bi bi-shield-check text-primary me-2"></i>Clinical Governance Controls
+          </h2>
+          <p class="section-subtitle mb-0">Automated checks applied before persistence</p>
+        </div>
+      </div>
+      <div class="surface-card-body">
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item px-0 py-3">
+            <div class="fw-semibold text-dark mb-1">
+              <i class="bi bi-file-binary text-primary me-2"></i>Deep Content Inspection
+            </div>
+            <div class="text-secondary">
+              Files are verified by binary magic headers and PyMuPDF parsing—not filename extensions alone.
+            </div>
+          </li>
+          <li class="list-group-item px-0 py-3">
+            <div class="fw-semibold text-dark mb-1">
+              <i class="bi bi-images text-primary me-2"></i>Automatic Reference Image Extraction
+            </div>
+            <div class="text-secondary">
+              PDF uploads capture page snapshots and embedded figures so keyword searches display matching visuals.
+            </div>
+          </li>
+          <li class="list-group-item px-0 py-3">
+            <div class="fw-semibold text-dark mb-1">
+              <i class="bi bi-scissors text-primary me-2"></i>Whitespace Normalization
+            </div>
+            <div class="text-secondary">
+              Line endings, tabs, and excess blank lines are standardized prior to SQLite indexing.
+            </div>
+          </li>
+          <li class="list-group-item px-0 py-3 border-bottom-0">
+            <div class="fw-semibold text-dark mb-1">
+              <i class="bi bi-fingerprint text-primary me-2"></i>Collision-Free Storage Keys
+            </div>
+            <div class="text-secondary">
+              Every artifact receives a unique UUIDv4 <code>document_id</code> and safe <code>storage_key</code> in <code>uploads/</code>.
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

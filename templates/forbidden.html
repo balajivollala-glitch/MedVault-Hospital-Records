@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Access Restricted — {{ app_name }}{% endblock %}
+{% block page_title %}Access Restricted{% endblock %}
+{% block content %}<section class="empty-state-box py-5"><i class="bi bi-shield-lock empty-state-icon"></i><h2 class="h5 fw-bold">You do not have permission for this area</h2><p class="text-secondary">Your hospital role does not include this function. Contact Medical Records or IT if your access should change.</p><a class="btn btn-primary" href="{{ dashboard_url }}">Return to My Panel</a></section>{% endblock %}

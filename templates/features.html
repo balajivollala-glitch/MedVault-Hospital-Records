@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Features — {{ app_name }}{% endblock %}
+{% block page_title %}Features{% endblock %}
+{% block page_subtitle %}Everything a hospital medical-records team needs{% endblock %}
+{% block content %}
+<section class="section-banner mb-4"><img src="{{ url_for('static', filename='img/diagnostics.webp') }}" alt="" /><div class="section-banner-overlay"><span class="hero-eyebrow">Platform Capabilities</span><h2>Built for real hospital workflows</h2><p>From patient registration to verified clinical retrieval — with security and audit at every step.</p></div></section>
+
+<section class="row g-3">
+{% for icon,title,text in [
+('bi-person-vcard','Patient Registry','MRN, demographics, blood group, allergies, chronic conditions, emergency contact and department.'),
+('bi-cloud-arrow-up','Smart Document Upload','PDF, TXT and medical images with validation, progress, preview and metadata.'),
+('bi-file-earmark-medical','Clinical Categories','Prescription, lab, radiology, discharge, consent, insurance, referral and more.'),
+('bi-search-heart','Clinical Search','Keyword search with snippets, matched pages, visuals and patient/category/department filters.'),
+('bi-images','Visual Records','PDF page snapshots, embedded figures, scans and reference images.'),
+('bi-check2-circle','Verification Workflow','Pending-review queue and verified status with verifier and timestamp.'),
+('bi-person-lock','Role-Based Access','Admin, doctor, nurse, receptionist, lab, radiology, medical records and patient roles.'),
+('bi-shield-check','Audit Trail','Login, view, upload, download, search, verify and delete activity logging.'),
+('bi-bar-chart-line','Hospital Analytics','Patients, pending reviews, verified records, categories, departments and storage.'),
+('bi-moon-stars','Modern Interface','Dark/light themes, collapsible sidebar, Ctrl+K search and responsive design.'),
+('bi-cloud','AWS Ready','S3 file storage, IAM roles, HTTPS deployment guidance and scalable architecture path.'),
+('bi-phone','Any Device','Responsive hospital dashboard for desktop, tablet and mobile.')] %}
+<div class="col-12 col-md-6 col-xl-4"><div class="module-nav-card"><div class="module-card-icon text-primary bg-primary-subtle"><i class="bi {{ icon }}"></i></div><h3 class="module-card-title">{{ title }}</h3><p class="module-card-desc">{{ text }}</p></div></div>
+{% endfor %}
+</section>
+{% endblock %}

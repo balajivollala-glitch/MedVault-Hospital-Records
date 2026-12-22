@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_doctor_dropdown.html" import doctor_dropdown %}
+{% from "_appointment_macros.html" import status_badge, booked_by, decision, patient_reason %}
+{% block title %}All Appointments — {{ app_name }}{% endblock %}
+{% block page_title %}All Appointments{% endblock %}
+{% block page_subtitle %}Admin Module · Book for a patient and track every request — the doctor accepts or rejects{% endblock %}
+{% block content %}
+{% if confirmation %}<div class="alert alert-success"><h2 class="h5 fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Appointment request sent to the doctor</h2><p class="mb-1">Reference: <strong>{{ confirmation.reference_code }}</strong> · {{ confirmation.patient_name }} · Status: <strong>Pending Doctor Review</strong></p><p class="mb-0">{{ confirmation.department }} · {{ confirmation.preferred_date }} at {{ confirmation.preferred_time }}.</p></div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<section class="row g-3 mb-4">
+  {% for label, value, icon in [('Pending Doctor Review', appointment_stats.pending, 'bi-hourglass-split'), ('Accepted', appointment_stats.accepted, 'bi-calendar2-check'), ('Rejected', appointment_stats.rejected, 'bi-calendar2-x'), ('Total Appointments', appointment_stats.total, 'bi-calendar2-week')] %}
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-primary-subtle text-primary"><i class="bi {{ icon }}"></i></div><div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div></div>
+  {% endfor %}
+</section>
+<section class="surface-card mb-4" id="book"><div class="surface-card-body p-4">
+<h2 class="section-title"><i class="bi bi-calendar2-plus text-primary me-2"></i>Book Appointment for a Patient</h2>
+<p class="section-subtitle">The request goes to the Doctor Module first. Only the doctor can accept or reject it.</p>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label fw-semibold small">Registered patient</label><select class="form-select" name="patient_id"><option value="">— Walk-in / not registered —</option>{% for pat in patients %}<option value="{{ pat.patient_id }}">{{ pat.full_name }} · {{ pat.mrn }}</option>{% endfor %}</select><div class="form-text">Name, phone and email are taken from the patient record if left blank below.</div></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Department</label><select class="form-select" name="department">{% for dept in departments %}<option {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Patient name</label><input class="form-control" name="patient_name" placeholder="Required for walk-in" /></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Mobile number</label><input class="form-control" name="phone" placeholder="+91 ..." /></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Email</label><input class="form-control" name="email" type="email" /></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Preferred doctor</label>{{ doctor_dropdown(selected_department or 'General Medicine', selected_doctor, doctors_by_department) }}</div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Preferred date *</label><input class="form-control" name="preferred_date" type="date" required /></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Preferred time *</label><select class="form-select" name="preferred_time"><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option></select></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">Visit type</label><select class="form-select" name="visit_type"><option>Hospital Visit</option><option>Teleconsultation</option><option>Health Package</option><option>Second Opinion</option></select></div>
+<div class="col-md-8"><label class="form-label fw-semibold small">Reason for visit</label><input class="form-control" name="reason" maxlength="500" placeholder="Briefly describe the concern" /></div>
+</div>
+<button class="btn btn-primary mt-4" type="submit"><i class="bi bi-send me-2"></i>Send Request to Doctor</button>
+</form>
+</div></section>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-sm {{ 'btn-primary' if not active_status else 'btn-outline-primary' }}" href="{{ url_for('web.admin_appointments') }}">All ({{ appointment_stats.total }})</a>
+  <a class="btn btn-sm {{ 'btn-primary' if active_status == 'pending' else 'btn-outline-primary' }}" href="{{ url_for('web.admin_appointments', status='pending') }}">Pending ({{ appointment_stats.pending }})</a>
+  <a class="btn btn-sm {{ 'btn-primary' if active_status == 'accepted' else 'btn-outline-primary' }}" href="{{ url_for('web.admin_appointments', status='accepted') }}">Accepted ({{ appointment_stats.accepted }})</a>
+  <a class="btn btn-sm {{ 'btn-primary' if active_status == 'rejected' else 'btn-outline-primary' }}" href="{{ url_for('web.admin_appointments', status='rejected') }}">Rejected ({{ appointment_stats.rejected }})</a>
+</div>
+<section class="surface-card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th class="ps-4">Reference</th><th>Patient</th><th>Patient Reason</th><th>Department</th><th>Date &amp; Time</th><th>Booked From</th><th>Status</th><th>Doctor Decision</th></tr></thead>
+<tbody>
+{% for a in appointments %}
+<tr><td class="ps-4 fw-semibold">{{ a.reference_code }}</td>
+<td>{{ a.patient_name }}<div class="small text-secondary">{{ a.phone }}{% if a.email %} · {{ a.email }}{% endif %}</div></td>
+<td style="min-width:220px">{{ patient_reason(a) }}</td>
+<td>{{ a.department }}{% if a.doctor_name %}<div class="small text-secondary">Preferred: {{ a.doctor_name }}</div>{% endif %}</td>
+<td>{{ a.preferred_date }} · {{ a.preferred_time }}<div class="small text-secondary">{{ a.visit_type }}</div></td>
+<td class="small">{{ booked_by(a) }}</td>
+<td>{{ status_badge(a.status) }}</td>
+<td>{{ decision(a) }}</td></tr>
+{% else %}
+<tr><td colspan="8" class="text-center py-4 text-secondary">No appointments in this list yet.</td></tr>
+{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

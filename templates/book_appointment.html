@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_doctor_dropdown.html" import doctor_dropdown %}
+{% block title %}Book Appointment — {{ hospital_name }}{% endblock %}
+{% block page_title %}Book an Appointment{% endblock %}
+{% block page_subtitle %}Request a hospital visit or teleconsultation — the doctor reviews and confirms your slot{% endblock %}
+{% block content %}
+<section class="row g-4">
+<div class="col-12 col-xl-5"><div class="appointment-visual"><img src="{{ url_for('static', filename='img/patient-registration.webp') }}" alt="Hospital registration desk" /><div><span>Patient Services</span><h2>Care begins with a simple booking.</h2><p>Share your preferred department, date and time. For emergencies, call the hospital emergency desk immediately.</p><strong><i class="bi bi-telephone-fill me-2"></i>Emergency: 1066</strong></div></div></div>
+<div class="col-12 col-xl-7"><div class="surface-card"><div class="surface-card-body p-4">
+{% if confirmation %}<div class="alert alert-success"><h2 class="h5 fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Appointment request received</h2><p class="mb-1">Reference: <strong>{{ confirmation.reference_code }}</strong></p><p class="mb-0">{{ confirmation.department }} · {{ confirmation.preferred_date }} at {{ confirmation.preferred_time }}. Status: <strong>Pending Doctor Review</strong> — our team will call {{ confirmation.phone }} after the doctor accepts.</p></div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label fw-semibold small">Patient name *</label><input class="form-control" name="patient_name" required /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Mobile number *</label><input class="form-control" name="phone" required placeholder="+91 ..." /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Email</label><input class="form-control" name="email" type="email" /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Department</label><select class="form-select" name="department">{% for dept in departments %}<option {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Preferred doctor</label>{{ doctor_dropdown(selected_department or 'General Medicine', selected_doctor, doctors_by_department) }}</div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Visit type</label><select class="form-select" name="visit_type"><option>Hospital Visit</option><option>Teleconsultation</option><option>Health Package</option><option>Second Opinion</option></select></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Preferred date *</label><input class="form-control" name="preferred_date" type="date" required /></div>
+<div class="col-md-6"><label class="form-label fw-semibold small">Preferred time *</label><select class="form-select" name="preferred_time"><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option></select></div>
+<div class="col-12"><label class="form-label fw-semibold small">Reason for visit</label><textarea class="form-control" name="reason" rows="3" maxlength="500" placeholder="Briefly describe your concern"></textarea></div>
+</div>
+<button class="btn btn-primary btn-lg w-100 mt-4" type="submit"><i class="bi bi-calendar2-check me-2"></i>Request Appointment</button>
+<p class="small text-secondary mt-2 mb-0">This form sends a request to the doctor first; confirmation follows the doctor's acceptance.</p>
+</form>
+</div></div></div>
+</section>
+{% endblock %}
